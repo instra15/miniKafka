@@ -1,19 +1,18 @@
-package io;
+package io.mkafka.store;
 
 import java.io.*;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 public class LogStore {
 
     private final FileInputStream fileInputStream;
     private final FileOutputStream fileOutputStream;
     private final File logFile;
-    private long currentOffset;
 
     public LogStore(Path path) {
         logFile=new File(path.toString());
-        currentOffset=0;
         if (!logFile.exists()) {
             try {
                 if (!logFile.createNewFile())
@@ -24,6 +23,7 @@ public class LogStore {
                 throw new RuntimeException("Failed to create log file: " + logFile, e);
             }
         }
+
 
         try {
             fileInputStream=new FileInputStream(logFile);
@@ -37,7 +37,11 @@ public class LogStore {
     public long append(byte[] data) {
         if (data==null)
         {
-            return currentOffset;
+            try {
+                return fileInputStream.getChannel().position();
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to get current offset from log file", e);
+            }
         }
         for (byte datum : data) {
             if (datum == '\n') {
@@ -49,7 +53,6 @@ public class LogStore {
             fileOutputStream.write(data);
             fileOutputStream.write('\n');
             fileOutputStream.flush();
-            currentOffset=fileInputStream.getChannel().position();
             return head;
         } catch (IOException e) {
             throw new RuntimeException("Failed to append data to log file", e);
@@ -58,7 +61,7 @@ public class LogStore {
 
     public byte[] read(long offset,int maxByte)
     {
-        if (offset>currentOffset)
+        if (offset>logFile.length()||offset<0)
         {
             return null;
         }
@@ -78,7 +81,7 @@ public class LogStore {
                 }
                 else
                 {
-                    break;
+                    return Arrays.copyOf(res, i);
                 }
             }
             return res;
@@ -87,12 +90,11 @@ public class LogStore {
         {
             throw new RuntimeException("Failed to read data from log file", e);
         }
-
     }
 
     public long nextOffset()
     {
-        return currentOffset+1;
+        return logFile.length();
     }
 
     private void recover()
