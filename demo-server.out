@@ -1,0 +1,69 @@
+Server started on port 9099
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+OK: msg1
+OK: msg2
+OK: msg3
+OK: msg4
+OK: msg5
+OK: msg6
+OK: msg7
+OK: msg8
+OK: msg9
+OK: msg10
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+NEXT: 51
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+msg1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
+client connected: 127.0.0.1
+client disconnected: 127.0.0.1
