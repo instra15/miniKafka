@@ -10,6 +10,7 @@ public class LogStore {
     private final FileInputStream fileInputStream;
     private final FileOutputStream fileOutputStream;
     private final File logFile;
+    private final FileChannel inChannel;
 
     public LogStore(Path path) {
         logFile=new File(path.toString());
@@ -31,10 +32,13 @@ public class LogStore {
         }
         catch (FileNotFoundException e)
         {
-            throw new RuntimeException("Failed to open log file: " + logFile, e);}
+            throw new RuntimeException("Failed to open log file: " + logFile, e);
         }
+        inChannel=fileInputStream.getChannel();
+        recover();
+    }
 
-    public long append(byte[] data) {
+    public synchronized long append(byte[] data) {
         if (data==null)
         {
             try {
@@ -59,14 +63,14 @@ public class LogStore {
         }
     }
 
-    public byte[] read(long offset,int maxByte)
+    public synchronized byte[] read(long offset,int maxByte)
     {
-        if (offset>logFile.length()||offset<0)
+        if (offset>=logFile.length()||offset<0)
         {
             return null;
         }
         try {
-            fileInputStream.getChannel().position(offset);          // 真正定位到 offset
+            inChannel.position(offset);          // 真正定位到 offset
             byte[] res=new byte[maxByte];
             for (int i=0;i<maxByte;i++)
             {
@@ -92,7 +96,7 @@ public class LogStore {
         }
     }
 
-    public long nextOffset()
+    public synchronized long nextOffset()
     {
         return logFile.length();
     }
@@ -101,18 +105,18 @@ public class LogStore {
     {
         int cur;
         long lastComplete=0;
-        try(FileChannel fileChannel=fileInputStream.getChannel())
+        try
         {
             while((cur=fileInputStream.read())!=-1)
             {
                 if (cur=='\n')
                 {
-                    lastComplete=fileChannel.position();
+                    lastComplete=inChannel.position();
                 }
             }
-            if (lastComplete>0&&lastComplete<fileChannel.size())
+            if (lastComplete>0&&lastComplete<inChannel.size())
             {
-                fileChannel.truncate(lastComplete);
+                inChannel.truncate(lastComplete);
             }
         }
         catch (Exception e)
@@ -130,6 +134,10 @@ public class LogStore {
             }
             if (fileOutputStream != null) {
                 fileOutputStream.close();
+            }
+            if (inChannel!=null)
+            {
+                inChannel.close();
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to close log file", e);

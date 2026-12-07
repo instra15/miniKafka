@@ -1,8 +1,6 @@
 package io.mkafka.cli;
 
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.net.Socket;
 
 public class Cli {
@@ -68,13 +66,16 @@ public class Cli {
     {
 
         try (Socket socket=new Socket(host, port);
-            BufferedWriter bufferedWriter=new BufferedWriter(new OutputStreamWriter(socket.getOutputStream())))
+            BufferedWriter bufferedWriter=new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+             BufferedReader bufferedReader=new BufferedReader(new InputStreamReader(socket.getInputStream())))
         {
             bufferedWriter.write(line+"\n");
             bufferedWriter.flush();
-        }
-        catch (IOException e)
-        {
+            Thread.sleep(500);
+            String msg=bufferedReader.readLine();
+            System.out.println(msg);
+
+        } catch (IOException | InterruptedException e) {
             throw new RuntimeException(e);
         }
 

@@ -11,6 +11,7 @@ public class KafkaLiteServer {
     private final int port;
     private final LogStore logFile;
     private ServerSocket serverSocket;
+    private volatile boolean running=true;
 
     public KafkaLiteServer(int port, LogStore store)
     {
@@ -35,16 +36,23 @@ public class KafkaLiteServer {
             e.printStackTrace();
         }
 
+        if (serverSocket==null)
+        {
+            System.out.println("Server fail to start");
+            return;
+        }
         System.out.println("Server started on port "+port);
 
-        while (true)
+        while (running)
         {
             try {
                 Socket clientSocket=serverSocket.accept();
                 System.out.println("client connected: "+clientSocket.getInetAddress().getHostAddress());
                 new Thread(new ConnectionHandler(clientSocket,logFile)).start();
 
-            } catch (IOException e) {}
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
 
         }
     }

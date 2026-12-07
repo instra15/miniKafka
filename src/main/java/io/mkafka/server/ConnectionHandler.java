@@ -1,11 +1,10 @@
 package io.mkafka.server;
 
+import io.mkafka.Exceptions.ParseException;
 import io.mkafka.protocol.LineParser;
 import io.mkafka.store.LogStore;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
@@ -13,18 +12,21 @@ public class ConnectionHandler implements Runnable{
 
     private final Socket socket;
     private final LogStore logFile;
+    private final BufferedReader bufferedReader;
+    private final BufferedWriter bufferedWriter;
 
-    private LineParser lineParser;
     private volatile boolean running=true;
 
-
-    public ConnectionHandler(Socket socket, LogStore logFile)
-    {
-        this.socket=socket;
-        this.logFile=logFile;
+    public ConnectionHandler(Socket socket, LogStore logFile) {
+        this.socket = socket;
+        this.logFile = logFile;
+        try {
+            bufferedReader=new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            bufferedWriter=new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
-
-
 
     @Override
     public void run() {
@@ -32,7 +34,6 @@ public class ConnectionHandler implements Runnable{
         {
             while (running)
             {
-                BufferedReader bufferedReader=new BufferedReader(new InputStreamReader(socket.getInputStream()));
                 String line=bufferedReader.readLine();
                 if (line==null)
                 {
@@ -46,6 +47,10 @@ public class ConnectionHandler implements Runnable{
         catch (IOException e)
         {
             System.out.println("client disconnected: "+socket.getInetAddress().getHostAddress());
+        }
+        catch (ParseException e)
+        {
+            System.out.println("Error: Command is invalid");
         }
         finally {
             try {
@@ -65,33 +70,44 @@ public class ConnectionHandler implements Runnable{
             return;
         }
         byte[] data;
+        String ret;
         switch (command.type())
         {
             case PRODUCE:
                 data=command.payload().getBytes(StandardCharsets.UTF_8);
                 logFile.append(data);
-                System.out.println("OK: "+new String(data,StandardCharsets.UTF_8));
+                ret="Ok: "+new String(data,StandardCharsets.UTF_8);
                 break;
 
             case FETCH:
                 data = logFile.read(command.offset(),command.maxBytes());
-                if (data!=null )
-                    System.out.println(new String(data,StandardCharsets.UTF_8));
+                if (data!=null)
+                {
+                    ret=new String(data,StandardCharsets.UTF_8);
+                }
                 else
-                    System.out.println("NO_MORE");
+                    ret="NO_MORE";
                 break;
 
             case META:
-                System.out.println("NEXT: "+logFile.nextOffset());
+                ret="NEXT: "+logFile.nextOffset();
                 break;
 
             case QUIT:
                 running=false;
-                System.out.println("BYE");
+                ret="BYE";
                 break;
 
             default:
-                System.out.println("ERROR: bad command");
+                ret="ERROR: bad command";
+        }
+        System.out.println(ret);
+
+        try {
+            bufferedWriter.write(ret+"\n");
+            bufferedWriter.flush();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
 
