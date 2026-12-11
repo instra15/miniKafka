@@ -1,12 +1,13 @@
+import io.mkafka.protocol.Frame;
+import io.mkafka.protocol.FrameIO;
 import io.mkafka.protocol.LineParser;
 import io.mkafka.server.KafkaLiteServer;
 import io.mkafka.store.LogStore;
 
 import java.io.BufferedWriter;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Path;
 
@@ -83,6 +84,15 @@ public class Test {
         System.exit(0);
     }
 
+    public void testFrameIOWrite(OutputStream outputStream, Frame frame)
+    {
+        FrameIO.write(outputStream,frame);
+    }
+
+    public Frame testFrameIORead(InputStream inputStream)
+    {
+        return FrameIO.read(inputStream);
+    }
 
 
     public static void main(String[] args)
@@ -90,7 +100,7 @@ public class Test {
         Test test=new Test();
 
         try {
-            test.testCommandHandle("FETCH 0 20");
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
